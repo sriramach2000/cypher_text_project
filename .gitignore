@@ -1,0 +1,36 @@
+# Environment and secrets
+.env
+*.json
+!package.json
+deploy/gcp-credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.egg-info/
+dist/
+build/
+
+# spaCy models (downloaded at runtime)
+en_core_web_*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Docker
+*.log
+
+# Testing artifacts
+.coverage
+htmlcov/
+.pytest_cache/

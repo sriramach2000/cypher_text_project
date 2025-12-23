@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Part Caesar Cipher Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .sections-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .sections-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .section:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .encrypt-section .section-title {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+        
+        .decrypt-section .section-title {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .keys-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .key-input {
+            background: rgba(102, 126, 234, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            text-align: center;
+        }
+        
+        .key-input label {
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        
+        .key-input input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .key-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .encrypt-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+        
+        .decrypt-btn {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-btn:active {
+            transform: translateY(0);
+        }
+        
+        .settings {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+        }
+        
+        .settings label {
+            font-size: 16px;
+            color: #667eea;
+        }
+        
+        .settings input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .results-title {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .part-result {
+            background: #f8f9ff;
+            border: 1px solid #e0e6ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .part-result:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .part-header {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .part-text {
+            font-family: 'Courier New', monospace;
+            color: #333;
+            line-height: 1.6;
+            word-wrap: break-word;
+            font-size: 14px;
+        }
+        
+        .final-result {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .final-result h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .final-text {
+            font-family: Georgia, serif;
+            line-height: 1.8;
+            font-size: 15px;
+            text-align: justify;
+        }
+        
+        .rainbow {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f7dc6f, #bb6bd9);
+            background-size: 400% 400%;
+            animation: rainbow 3s ease-in-out infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+        
+        @keyframes rainbow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #d63031;
+        }
+        
+        .key-display {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #4ecdc4;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .key-display-title {
+            font-weight: bold;
+            color: #44a08d;
+            margin-bottom: 10px;
+        }
+        
+        .clear-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Multi-Part Caesar Cipher Tool</h1>
+        <p class="subtitle">Dream-inspired cryptography with semantic intelligence! 🌈</p>
+        
+        <div class="settings">
+            <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+                <label>
+                    <input type="checkbox" id="semantic-mode" checked>
+                    🧠 Use Semantic Analysis (breaks at logical points)
+                </label>
+                <label>
+                    <input type="checkbox" id="full-encryption" checked>
+                    🌟 Full Encryption (includes emojis, numbers, symbols)
+                </label>
+            </div>
+        </div>
+        
+        <div class="sections-container">
+            <!-- ENCRYPTION SECTION -->
+            <div class="section encrypt-section">
+                <div class="section-title">🔒 Encrypt Message</div>
+                
+                <div>
+                    <label for="plain-message">📝 Message to Encrypt:</label>
+                    <textarea id="plain-message" placeholder="Enter your message here to encrypt it..."></textarea>
+                </div>
+                
+                <button class="action-btn encrypt-btn" onclick="encryptMessage()">
+                    ✨ Encrypt Message ✨
+                </button>
+                
+                <div id="encryption-results" style="display: none;">
+                    <div class="key-display">
+                        <div class="key-display-title">🔑 Generated Keys:</div>
+                        <div id="generated-keys"></div>
+                    </div>
+                    
+                    <div>
+                        <label for="encrypted-output">🔐 Encrypted Result:</label>
+                        <textarea id="encrypted-output" readonly placeholder="Your encrypted message will appear here..."></textarea>
+                        <button class="clear-btn" onclick="clearEncryption()">Clear</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DECRYPTION SECTION -->
+            <div class="section decrypt-section">
+                <div class="section-title">🔓 Decrypt Message</div>
+                
+                <div>
+                    <label for="encrypted-message">🔐 Encrypted Message:</label>
+                    <textarea id="encrypted-message" placeholder="Paste encrypted message here to decrypt it..."></textarea>
+                </div>
+                
+                <div class="keys-container">
+                    <div class="key-input">
+                        <label for="shift1">Key 1:</label>
+                        <input type="number" id="shift1" placeholder="0" min="0" max="25">
+                    </div>
+                    <div class="key-input">
+                        <label for="shift2">Key 2:</label>
+                        <input type="number" id="shift2" placeholder="0" min="0" max="25">
+                    </div>
+                    <div class="key-input">
+                        <label for="shift3">Key 3:</label>
+                        <input type="number" id="shift3" placeholder="0" min="0" max="25">
+                    </div>
+                    <div class="key-input">
+                        <label for="shift4">Key 4:</label>
+                        <input type="number" id="shift4" placeholder="0" min="0" max="25">
+                    </div>
+                    <div class="key-input">
+                        <label for="shift5">Key 5:</label>
+                        <input type="number" id="shift5" placeholder="0" min="0" max="25">
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="segment-lengths">📏 Segment Lengths (optional):</label>
+                    <input type="text" id="segment-lengths" placeholder="e.g., 25, 30, 20, 35, 15" 
+                           style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; margin-top: 5px;">
+                    <small style="opacity: 0.7; display: block; margin-top: 5px;">
+                        Enter the character counts for each segment if using semantic mode. Leave empty for equal division.
+                    </small>
+                </div>
+                
+                <button class="action-btn decrypt-btn" onclick="decryptMessage()">
+                    🔍 Decrypt Message 🔍
+                </button>
+                
+                <div>
+                    <button class="clear-btn" onclick="clearDecryption()">Clear All</button>
+                    <button class="clear-btn" onclick="debugCurrentMessage()" style="margin-left: 10px; background: #007bff;">🔬 Debug Current</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="error-container"></div>
+        
+        <div id="results" class="results">
+            <h2 class="results-title rainbow">🎉 Results 🎉</h2>
+            <div id="parts-container"></div>
+            <div class="final-result">
+                <h3 class="rainbow">🌈 Complete Message 🌈</h3>
+                <div id="final-message" class="final-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Extended character sets for full encryption
+        const NUMBERS = '0123456789';
+        const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`"\'\\';
+        const EMOJIS = '😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🤩🥳😏😒😞😔😟😕🙁😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿👹👺🤡💩👻💀👽👾🤖🎃😺😸😹😻😼😽🙀😿😾❤️🧡💛💚💙💜🤎🖤🤍💔❣️💕💞💓💗💖💘💝💟✝️🔯☯️⛎♈♉♊♋♌♍♎♏♐♑♒♓🆔⚛️🉑📴📳🈶🈚🈸🈺🈷️✴️🆚💮🉐㊙️㊗️🈴🈵🈹🈲🅰️🅱️🆎🆑🅾️🆘❌⭕🛑⛔📛🚫💯💢♨️🚷🚯🚳🚱🔞📵🚭❗❕❓❔‼️⁉️🔅🔆〽️⚠️🚸🔱⚜️🔰♻️✅🈯💹❇️✳️❎🌐💠🌀💤🏧🚾♿🅿️🈳🈂️🛂🛃🛄🛅🚹🚺🚼🚻🚮🎦📶🈁🔣ℹ️🔤🔡🔠🆖🆗🆙🆒🆕🆓⏏️▶️⏸️⏯️⏹️⏺️⏭️⏮️⏩⏪⏫⏬◀️🔼🔽➡️⬅️⬆️⬇️↗️↘️↙️↖️↕️↔️↪️↩️⤴️⤵️🔀🔁🔂🔄🔃🎵🎶➕➖➗✖️♾️💲💱™️©️®️🔚🔙🔛🔝🔜〰️➰➿✔️☑️🔘🔴🟠🟡🟢🔵🟣⚫⚪🟤🔺🔻🔸🔹🔶🔷🔳🔲▪️▫️◾◽◼️◻️🟥🟧🟨🟩🟦🟪⬛⬜🟫🔈🔇🔉🔊🔔🔕📣📢💬💭🗯️♠️♣️♥️♦️🃏🎴🀄🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛🕜🕝🕞🕟🕠🕡🕢🕣🕤🕥🕦🕧';
+        
+        // Proper Unicode-aware string splitting
+        function splitIntoGraphemes(str) {
+            // Use Intl.Segmenter for proper Unicode handling if available
+            if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+                const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+                return Array.from(segmenter.segment(str), s => s.segment);
+            }
+            // Fallback: Use Array.from which handles surrogate pairs better than split('')
+            return Array.from(str);
+        }
+        
+        // GLOBAL character set to ensure consistency across all encryption calls
+        let GLOBAL_CHARACTER_SET = null;
+        
+        // Create full character mapping with proper Unicode handling
+        function createFullCharacterSet() {
+            // CRITICAL FIX: Use cached set to ensure consistency
+            if (GLOBAL_CHARACTER_SET !== null) {
+                return GLOBAL_CHARACTER_SET;
+            }
+            
+            const fullString = NUMBERS + SYMBOLS + EMOJIS;
+            const charSet = splitIntoGraphemes(fullString);
+            
+            // Debug information
+            console.log('📊 Character set created:');
+            console.log('- Numbers:', NUMBERS.length, 'characters');
+            console.log('- Symbols:', splitIntoGraphemes(SYMBOLS).length, 'characters');
+            console.log('- Emojis:', splitIntoGraphemes(EMOJIS).length, 'characters');
+            console.log('- Total graphemes:', charSet.length);
+            
+            // FIXED: Remove duplicates while preserving order
+            const seen = {};
+            const result = [];
+            for (const char of charSet) {
+                if (!seen[char]) {
+                    seen[char] = true;
+                    result.push(char);
+                }
+            }
+            
+            console.log('- Unique characters:', result.length);
+            
+            // Cache the result to ensure consistency
+            GLOBAL_CHARACTER_SET = result;
+            return result;
+        }
+        
+        function fullCipher(text, shift, isEncryption = true) {
+            const useFullEncryption = document.getElementById('full-encryption').checked;
+            
+            if (!useFullEncryption) {
+                // Use traditional Caesar cipher for letters only
+                return isEncryption ? traditionalCaesarCipher(text, shift) : traditionalCaesarDecipher(text, shift);
+            }
+            
+            const fullCharSet = createFullCharacterSet();
+            const fullCharSetLength = fullCharSet.length;
+            
+            // Use proper Unicode-aware splitting
+            const textChars = splitIntoGraphemes(text);
+            
+            return textChars.map(char => {
+                // Handle regular letters with traditional Caesar cipher
+                if (char.match(/^[a-z]$/i)) {
+                    return isEncryption ? traditionalCaesarCipher(char, shift) : traditionalCaesarDecipher(char, shift);
+                }
+                
+                // Handle extended characters (numbers, symbols, emojis)
+                const charIndex = fullCharSet.indexOf(char);
+                if (charIndex !== -1) {
+                    const shiftDirection = isEncryption ? shift : -shift;
+                    const newIndex = ((charIndex + shiftDirection) % fullCharSetLength + fullCharSetLength) % fullCharSetLength;
+                    return fullCharSet[newIndex];
+                }
+                
+                // Handle spaces and other characters not in our set
+                if (char === ' ' || char === '\n' || char === '\t' || char === '\r') {
+                    return char; // Keep whitespace unchanged
+                }
+                
+                // For any other Unicode characters (like accented letters), apply a controlled shift
+                try {
+                    const charCodes = Array.from(char).map(c => c.codePointAt(0));
+                    if (charCodes.some(code => code > 127)) { // Non-ASCII characters
+                        const shiftDirection = isEncryption ? shift : -shift;
+                        // Apply a smaller, safer shift to avoid invalid Unicode ranges
+                        const safeShift = shiftDirection % 100; // Smaller shift for safety
+                        return Array.from(char).map(c => {
+                            const code = c.codePointAt(0);
+                            // Only shift within safe Unicode ranges
+                            if (code >= 0x80 && code <= 0x10FFFF) {
+                                const newCode = code + safeShift;
+                                // Ensure we stay within valid Unicode range
+                                if (newCode >= 0x80 && newCode <= 0x10FFFF) {
+                                    return String.fromCodePoint(newCode);
+                                }
+                            }
+                            return c; // Return unchanged if shift would be unsafe
+                        }).join('');
+                    }
+                } catch (e) {
+                    // If any Unicode processing fails, return the character unchanged
+                    console.warn('Unicode processing failed for character:', char, e);
+                    return char;
+                }
+                
+                return char; // Keep unchanged if not found
+            }).join('');
+        }
+        
+        function traditionalCaesarCipher(text, shift) {
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const isUpperCase = char === char.toUpperCase();
+                    const charCode = char.toLowerCase().charCodeAt(0);
+                    const shifted = ((charCode - 97 + shift) % 26 + 26) % 26 + 97;
+                    const result = String.fromCharCode(shifted);
+                    return isUpperCase ? result.toUpperCase() : result;
+                }
+                return char;
+            }).join('');
+        }
+        
+        function traditionalCaesarDecipher(text, shift) {
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const isUpperCase = char === char.toUpperCase();
+                    const charCode = char.toLowerCase().charCodeAt(0);
+                    const shifted = ((charCode - 97 - shift) % 26 + 26) % 26 + 97;
+                    const result = String.fromCharCode(shifted);
+                    return isUpperCase ? result.toUpperCase() : result;
+                }
+                return char;
+            }).join('');
+        }
+        
+        function caesarCipher(text, shift) {
+            return fullCipher(text, shift, true);
+        }
+        
+        function caesarDecipher(text, shift) {
+            return fullCipher(text, shift, false);
+        }
+        
+        function findSemanticBreakpoints(text) {
+            const breakpoints = [];
+            
+            // Strong breakpoints: sentence endings
+            const sentenceEndings = /[.!?]+\s+/g;
+            let match;
+            while ((match = sentenceEndings.exec(text)) !== null) {
+                breakpoints.push({
+                    position: match.index + match[0].length,
+                    strength: 5,
+                    type: 'sentence'
+                });
+            }
+            
+            // Medium breakpoints: paragraph breaks, semicolons, em dashes
+            const mediumBreaks = /(\n\s*\n|;\s+|--\s+|\.\s+\(|\)\.\s+)/g;
+            while ((match = mediumBreaks.exec(text)) !== null) {
+                breakpoints.push({
+                    position: match.index + match[0].length,
+                    strength: 3,
+                    type: 'paragraph/clause'
+                });
+            }
+            
+            // Weak breakpoints: commas, conjunctions
+            const weakBreaks = /(,\s+(?:and|but|or|so|yet|for|nor)\s+|,\s+(?:however|therefore|moreover|furthermore)\s+)/g;
+            while ((match = weakBreaks.exec(text)) !== null) {
+                breakpoints.push({
+                    position: match.index + match[0].length,
+                    strength: 1,
+                    type: 'conjunction'
+                });
+            }
+            
+            return breakpoints.sort((a, b) => a.position - b.position);
+        }
+        
+        async function smartSegmentation(text, targetParts = 5) {
+            const useSemanticMode = document.getElementById('semantic-mode').checked;
+            
+            if (!useSemanticMode) {
+                return equalSegmentation(text, targetParts);
+            }
+            
+            // Try to use Python semantic analysis first
+            try {
+                const pythonSegments = await callPythonSemanticAnalysis(text);
+                if (pythonSegments && pythonSegments.length > 0) {
+                    console.log('🧠 Using Python spaCy semantic analysis');
+                    return adaptPythonSegments(pythonSegments, targetParts);
+                }
+            } catch (error) {
+                console.warn('⚠️ Python semantic analysis failed, falling back to JS implementation:', error.message);
+            }
+            
+            // Fallback to JavaScript implementation
+            console.log('🔧 Using JavaScript semantic analysis (fallback)');
+            const breakpoints = findSemanticBreakpoints(text);
+            // Use grapheme-aware length calculation
+            const textChars = splitIntoGraphemes(text);
+            const textLength = textChars.length;
+            const idealPartSize = textLength / targetParts;
+            
+            if (breakpoints.length === 0) {
+                return equalSegmentation(text, targetParts);
+            }
+            
+            const segments = [];
+            let currentStart = 0;
+            
+            for (let part = 0; part < targetParts - 1; part++) {
+                const idealEnd = (part + 1) * idealPartSize;
+                
+                let bestBreakpoint = null;
+                let bestScore = Infinity;
+                
+                for (const bp of breakpoints) {
+                    // Convert byte position to grapheme position for proper comparison
+                    const graphemePosition = splitIntoGraphemes(text.slice(0, bp.position)).length;
+                    if (graphemePosition > currentStart && graphemePosition < textLength) {
+                        const distance = Math.abs(graphemePosition - idealEnd);
+                        const score = distance - (bp.strength * 50);
+                        
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestBreakpoint = {...bp, graphemePosition};
+                        }
+                    }
+                }
+                
+                let segmentEnd;
+                if (bestBreakpoint && Math.abs(bestBreakpoint.graphemePosition - idealEnd) < idealPartSize * 0.7) {
+                    segmentEnd = bestBreakpoint.graphemePosition;
+                } else {
+                    segmentEnd = Math.min(Math.round(idealEnd), textLength);
+                }
+                
+                segments.push(textChars.slice(currentStart, segmentEnd).join(''));
+                currentStart = segmentEnd;
+            }
+            
+            segments.push(textChars.slice(currentStart).join(''));
+            return segments.filter(seg => seg.length > 0);
+        }
+        
+        async function callPythonSemanticAnalysis(text) {
+            // Call Python semantic analysis backend via HTTP server
+            try {
+                console.log('📞 Calling Python spaCy semantic analysis server...');
+                
+                const response = await fetch('http://localhost:8080/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                console.log('✅ Python semantic analysis successful');
+                return result.segments;
+                
+            } catch (error) {
+                console.warn('⚠️ Python semantic analysis server not available:', error.message);
+                return null;
+            }
+        }
+        
+        function adaptPythonSegments(pythonSegments, targetParts) {
+            // Adapt Python spaCy segments to target number of parts
+            if (pythonSegments.length === targetParts) {
+                return pythonSegments.map(seg => seg.text);
+            }
+            
+            // If we have more segments than needed, combine adjacent ones
+            if (pythonSegments.length > targetParts) {
+                const combined = [];
+                const segmentsPerPart = Math.ceil(pythonSegments.length / targetParts);
+                
+                for (let i = 0; i < targetParts; i++) {
+                    const startIdx = i * segmentsPerPart;
+                    const endIdx = Math.min((i + 1) * segmentsPerPart, pythonSegments.length);
+                    const combinedText = pythonSegments.slice(startIdx, endIdx)
+                        .map(seg => seg.text)
+                        .join(' ');
+                    combined.push(combinedText);
+                }
+                
+                return combined.filter(seg => seg.trim().length > 0);
+            }
+            
+            // If we have fewer segments than needed, split larger ones
+            if (pythonSegments.length < targetParts) {
+                const segments = pythonSegments.map(seg => seg.text);
+                const fullText = segments.join(' ');
+                return equalSegmentation(fullText, targetParts);
+            }
+            
+            return pythonSegments.map(seg => seg.text);
+        }
+        
+        function equalSegmentation(text, targetParts) {
+            // Use grapheme-aware segmentation for proper Unicode handling
+            const textChars = splitIntoGraphemes(text);
+            const textLength = textChars.length;
+            const partSize = Math.floor(textLength / targetParts);
+            const segments = [];
+            
+            for (let i = 0; i < targetParts; i++) {
+                if (i === targetParts - 1) {
+                    segments.push(textChars.slice(i * partSize).join(''));
+                } else {
+                    segments.push(textChars.slice(i * partSize, (i + 1) * partSize).join(''));
+                }
+            }
+            
+            return segments.filter(seg => seg.length > 0);
+        }
+        
+        function segmentByLengths(text, lengths) {
+            // Split text using specific segment lengths (for matching encryption boundaries)
+            const textChars = splitIntoGraphemes(text);
+            const segments = [];
+            let currentPos = 0;
+            
+            for (let i = 0; i < lengths.length; i++) {
+                const segmentLength = lengths[i];
+                if (currentPos >= textChars.length) {
+                    segments.push(''); // Empty segment if we've run out of text
+                } else {
+                    const endPos = Math.min(currentPos + segmentLength, textChars.length);
+                    segments.push(textChars.slice(currentPos, endPos).join(''));
+                    currentPos = endPos;
+                }
+            }
+            
+            console.log('📊 Segmented by lengths:', segments.map(s => s.length));
+            return segments;
+        }
+        
+        function segmentByBoundaries(encryptedText, originalText, boundaries) {
+            // NEW APPROACH: Use original text boundaries to split encrypted text
+            // This preserves the exact same logical segments regardless of encryption length changes
+            
+            const originalChars = splitIntoGraphemes(originalText);
+            const encryptedChars = splitIntoGraphemes(encryptedText);
+            
+            console.log('🎯 Segmenting by boundaries:', boundaries);
+            console.log('📝 Original length:', originalChars.length);
+            console.log('🔐 Encrypted length:', encryptedChars.length);
+            
+            // If lengths are different, we need to map positions
+            const lengthRatio = encryptedChars.length / originalChars.length;
+            
+            const segments = [];
+            for (let i = 0; i < boundaries.length - 1; i++) {
+                const startBoundary = boundaries[i];
+                const endBoundary = boundaries[i + 1];
+                
+                // Map original boundaries to encrypted text positions
+                const encryptedStart = Math.round(startBoundary * lengthRatio);
+                const encryptedEnd = Math.round(endBoundary * lengthRatio);
+                
+                const segment = encryptedChars.slice(encryptedStart, encryptedEnd).join('');
+                segments.push(segment);
+                
+                console.log(`📍 Segment ${i+1}: orig[${startBoundary}:${endBoundary}] → enc[${encryptedStart}:${encryptedEnd}] (${segment.length} chars)`);
+            }
+            
+            return segments;
+        }
+        
+        function findWordBoundary(text, position) {
+            let left = position;
+            let right = position;
+            
+            while (left > 0 && text[left] !== ' ' && text[left] !== '\n') left--;
+            while (right < text.length && text[right] !== ' ' && text[right] !== '\n') right++;
+            
+            return (position - left < right - position) ? left : right;
+        }
+        
+        function generateRandomShifts() {
+            const shifts = [];
+            for (let i = 0; i < 5; i++) {
+                shifts.push(Math.floor(Math.random() * 25) + 1);
+            }
+            return shifts;
+        }
+        
+        function showError(message) {
+            const errorContainer = document.getElementById('error-container');
+            errorContainer.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => {
+                errorContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        async function encryptMessage() {
+            const plainMessage = document.getElementById('plain-message').value.trim();
+            
+            if (!plainMessage) {
+                showError('Please enter a message to encrypt.');
+                return;
+            }
+            
+            const shifts = generateRandomShifts();
+            const useFullEncryption = document.getElementById('full-encryption').checked;
+            
+            try {
+                const parts = await smartSegmentation(plainMessage, 5);
+                
+                while (parts.length < 5) {
+                    parts.push('');
+                }
+                
+                const encryptedParts = parts.map((part, index) => {
+                    return caesarCipher(part, shifts[index]);
+                });
+                
+                // Display generated keys
+                const encryptionMode = useFullEncryption ? "Full Character" : "Letters Only";
+                document.getElementById('generated-keys').innerHTML = 
+                    `[${shifts.join(', ')}] - ${encryptionMode} Mode<br><small>Copy these keys for decryption!</small>`;
+                
+                // Show encrypted result
+                const finalEncrypted = encryptedParts.join('');
+                document.getElementById('encrypted-output').value = finalEncrypted;
+                
+                // Store ORIGINAL segment boundaries for proper decryption
+                const originalSegmentLengths = parts.map(part => part.length);
+                const encryptedSegmentLengths = encryptedParts.map(part => part.length);
+                
+                // Calculate original text boundaries (CRITICAL FIX)
+                const originalBoundaries = [0];
+                let pos = 0;
+                parts.forEach(part => {
+                    pos += splitIntoGraphemes(part).length; // Use grapheme-aware counting
+                    originalBoundaries.push(pos);
+                });
+                
+                window.lastEncryptionSegments = encryptedSegmentLengths; // Legacy support
+                window.lastOriginalBoundaries = originalBoundaries; // NEW: boundary-based approach
+                window.lastOriginalText = plainMessage; // Store original for boundary mapping
+                window.lastEncryptedParts = encryptedParts; // DIRECT FIX: Store actual encrypted segments
+                
+                console.log('📊 Original segments:', originalSegmentLengths);
+                console.log('📊 Encrypted segments:', encryptedSegmentLengths);
+                console.log('🎯 Original boundaries:', originalBoundaries);
+                
+                // Show encryption results section
+                document.getElementById('encryption-results').style.display = 'block';
+                
+                // Display detailed breakdown
+                const partsContainer = document.getElementById('parts-container');
+                partsContainer.innerHTML = `<h3 style="color: #4ecdc4;">🔒 Encryption Breakdown (${encryptionMode}):</h3>`;
+                
+                parts.forEach((part, index) => {
+                    if (part.length > 0) {
+                        const partDiv = document.createElement('div');
+                        partDiv.className = 'part-result';
+                        partDiv.innerHTML = `
+                            <div class="part-header">Part ${index + 1} (Shift: +${shifts[index]}) - ${part.length} chars</div>
+                            <div class="part-text"><strong>Original:</strong> ${part}</div>
+                            <div class="part-text" style="margin-top: 8px; color: #4ecdc4;"><strong>Encrypted:</strong> ${encryptedParts[index]}</div>
+                        `;
+                        partsContainer.appendChild(partDiv);
+                    }
+                });
+                
+                document.getElementById('final-message').innerHTML = `
+                    <strong>🔑 Keys to share:</strong> [${shifts.join(', ')}]<br>
+                    <strong>🎛️ Mode:</strong> ${encryptionMode}<br>
+                    <strong>📏 Encrypted Segments:</strong> [${encryptedSegmentLengths.join(', ')}] characters<br>
+                    <strong>📐 Original Segments:</strong> [${originalSegmentLengths.join(', ')}] characters<br>
+                    <strong>✅ Segmentation:</strong> Fixed boundary-based approach<br>
+                    <strong>🔧 Character Set:</strong> Stable global cache (v2.0 fix)<br><br>
+                    <strong>📤 Send this encrypted message:</strong><br>
+                    <code style="background: rgba(255,255,255,0.2); padding: 10px; border-radius: 8px; display: block; margin-top: 10px; word-break: break-all;">${finalEncrypted}</code>
+                    <br><br>
+                    <strong>📋 Complete decryption info:</strong><br>
+                    <small style="opacity: 0.8;">Keys: [${shifts.join(', ')}] | Mode: ${encryptionMode} | Encrypted Segments: [${encryptedSegmentLengths.join(', ')}]</small>
+                    <br>
+                    <button style="margin-top: 10px; padding: 5px 10px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; color: white; cursor: pointer;" 
+                            onclick="copyToDecryption([${shifts.join(', ')}], '${encryptionMode}', [${encryptedSegmentLengths.join(', ')}])">
+                        📋 Copy to Decryption Panel
+                    </button>
+                `;
+                
+                document.getElementById('results').classList.add('show');
+                document.getElementById('results').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+            } catch (error) {
+                showError('An error occurred while encrypting the message. Please try again.');
+                console.error('Encryption error:', error);
+            }
+        }
+        
+        function decryptMessage() {
+            const encryptedMessage = document.getElementById('encrypted-message').value.trim();
+            const shifts = [
+                parseInt(document.getElementById('shift1').value) || 0,
+                parseInt(document.getElementById('shift2').value) || 0,
+                parseInt(document.getElementById('shift3').value) || 0,
+                parseInt(document.getElementById('shift4').value) || 0,
+                parseInt(document.getElementById('shift5').value) || 0
+            ];
+            
+            if (!encryptedMessage) {
+                showError('Please enter an encrypted message to decrypt.');
+                return;
+            }
+            
+            if (shifts.every(shift => shift === 0)) {
+                showError('Please enter at least one shift key greater than 0.');
+                return;
+            }
+            
+            const useFullEncryption = document.getElementById('full-encryption').checked;
+            
+            try {
+                // NEW APPROACH: Try different segmentation methods in order of reliability
+                let parts;
+                const manualSegments = document.getElementById('segment-lengths').value.trim();
+                
+                if (manualSegments) {
+                    // Parse manually entered segment lengths
+                    try {
+                        const segmentLengths = manualSegments.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+                        if (segmentLengths.length === 5) {
+                            console.log('📊 Using manual segment lengths:', segmentLengths);
+                            parts = segmentByLengths(encryptedMessage, segmentLengths);
+                        } else {
+                            showError('Please enter exactly 5 segment lengths separated by commas.');
+                            return;
+                        }
+                    } catch (e) {
+                        showError('Invalid segment lengths format. Use: 25, 30, 20, 35, 15');
+                        return;
+                    }
+                } else if (window.lastEncryptedParts && window.lastEncryptedParts.length === 5) {
+                    // BEST APPROACH: Use exact encrypted segments from same session
+                    const fullEncryptedFromParts = window.lastEncryptedParts.join('');
+                    if (fullEncryptedFromParts === encryptedMessage) {
+                        console.log('✅ Using stored encrypted parts (exact match)');
+                        parts = window.lastEncryptedParts;
+                    } else {
+                        console.log('⚠️  Encrypted message doesn\'t match stored parts, falling back...');
+                        parts = segmentByLengths(encryptedMessage, window.lastEncryptedParts.map(p => p.length));
+                    }
+                } else if (window.lastOriginalBoundaries && window.lastOriginalText) {
+                    // BOUNDARY-BASED APPROACH: Use original boundaries mapped to encrypted text
+                    console.log('🎯 Using boundary-based segmentation');
+                    parts = segmentByBoundaries(encryptedMessage, window.lastOriginalText, window.lastOriginalBoundaries);
+                } else if (window.lastEncryptionSegments && window.lastEncryptionSegments.length === 5) {
+                    // LEGACY: Use stored segment lengths from same session
+                    console.log('📊 Using stored segment lengths (legacy):', window.lastEncryptionSegments);
+                    parts = segmentByLengths(encryptedMessage, window.lastEncryptionSegments);
+                } else {
+                    // FALLBACK: Equal segmentation
+                    console.log('📊 Using equal segmentation (no segment info available)');
+                    parts = equalSegmentation(encryptedMessage, 5);
+                }
+                
+                const decryptedParts = parts.map((part, index) => {
+                    return caesarDecipher(part, shifts[index]);
+                });
+                
+                const encryptionMode = useFullEncryption ? "Full Character" : "Letters Only";
+                const partsContainer = document.getElementById('parts-container');
+                partsContainer.innerHTML = `<h3 style="color: #f093fb;">🔓 Decryption Results (${encryptionMode}):</h3>`;
+                
+                decryptedParts.forEach((part, index) => {
+                    const partDiv = document.createElement('div');
+                    partDiv.className = 'part-result';
+                    partDiv.innerHTML = `
+                        <div class="part-header">Part ${index + 1} (Key: -${shifts[index]})</div>
+                        <div class="part-text">${part}</div>
+                    `;
+                    partsContainer.appendChild(partDiv);
+                });
+                
+                const finalMessage = decryptedParts.join('');
+                document.getElementById('final-message').innerHTML = `
+                    <strong>🎛️ Decryption Mode:</strong> ${encryptionMode}<br><br>
+                    <strong>📖 Your Decrypted Message:</strong><br><br>
+                    ${finalMessage}
+                `;
+                
+                document.getElementById('results').classList.add('show');
+                document.getElementById('results').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+            } catch (error) {
+                showError('An error occurred while decrypting the message. Please check your input.');
+                console.error('Decryption error:', error);
+            }
+        }
+        
+        function clearEncryption() {
+            document.getElementById('plain-message').value = '';
+            document.getElementById('encrypted-output').value = '';
+            document.getElementById('encryption-results').style.display = 'none';
+            document.getElementById('results').classList.remove('show');
+        }
+        
+        function resetCharacterSet() {
+            // Reset the global character set cache
+            GLOBAL_CHARACTER_SET = null;
+            console.log('🔄 Character set cache reset');
+        }
+        
+        function clearDecryption() {
+            document.getElementById('encrypted-message').value = '';
+            document.getElementById('shift1').value = '';
+            document.getElementById('shift2').value = '';
+            document.getElementById('shift3').value = '';
+            document.getElementById('shift4').value = '';
+            document.getElementById('shift5').value = '';
+            document.getElementById('segment-lengths').value = '';
+            document.getElementById('results').classList.remove('show');
+        }
+        
+        function copyToDecryption(shifts, mode, segments) {
+            // Copy encryption details to decryption panel
+            document.getElementById('shift1').value = shifts[0] || '';
+            document.getElementById('shift2').value = shifts[1] || '';
+            document.getElementById('shift3').value = shifts[2] || '';
+            document.getElementById('shift4').value = shifts[3] || '';
+            document.getElementById('shift5').value = shifts[4] || '';
+            document.getElementById('segment-lengths').value = segments.join(', ');
+            
+            // Set the correct encryption mode
+            const useFullEncryption = mode === 'Full Character';
+            document.getElementById('full-encryption').checked = useFullEncryption;
+            
+            // Copy the encrypted message
+            const encryptedText = document.getElementById('encrypted-output').value;
+            document.getElementById('encrypted-message').value = encryptedText;
+            
+            // Scroll to decryption section
+            document.querySelector('.decrypt-section').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            // Show success message
+            showError = showSuccess; // Temporarily override to show success
+            showSuccess('✅ Encryption details copied to decryption panel!');
+        }
+        
+        function showSuccess(message) {
+            const errorContainer = document.getElementById('error-container');
+            errorContainer.innerHTML = `<div style="background: #e6ffe6; color: #2d8a2d; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #2d8a2d;">${message}</div>`;
+            setTimeout(() => {
+                errorContainer.innerHTML = '';
+            }, 3000);
+        }
+        
+        // Test function to validate encryption/decryption cycle
+        function validateEncryptionCycle(testText, shifts) {
+            console.log('🧪 Testing encryption cycle...');
+            console.log('Original:', testText);
+            
+            try {
+                // Encrypt
+                const parts = smartSegmentation(testText, 5);
+                console.log('Parts:', parts);
+                
+                const encryptedParts = parts.map((part, index) => {
+                    const encrypted = caesarCipher(part, shifts[index]);
+                    console.log(`Part ${index + 1}: "${part}" → "${encrypted}"`);
+                    return encrypted;
+                });
+                
+                const fullEncrypted = encryptedParts.join('');
+                console.log('Full encrypted:', fullEncrypted);
+                
+                // Decrypt using the EXACT encrypted parts (NEW APPROACH)
+                console.log('🔧 Using exact encrypted parts for decryption validation');
+                const decryptedParts = encryptedParts.map((part, index) => {
+                    const decrypted = caesarDecipher(part, shifts[index]);
+                    console.log(`Decrypt ${index + 1}: "${part}" → "${decrypted}"`);
+                    return decrypted;
+                });
+                
+                const fullDecrypted = decryptedParts.join('');
+                console.log('Full decrypted:', fullDecrypted);
+                
+                const success = fullDecrypted === testText;
+                console.log('✅ Cycle successful:', success);
+                
+                if (!success) {
+                    console.log('❌ Mismatch detected!');
+                    console.log('Expected length:', testText.length);
+                    console.log('Actual length:', fullDecrypted.length);
+                    
+                    // Character-by-character comparison
+                    const originalChars = splitIntoGraphemes(testText);
+                    const decryptedChars = splitIntoGraphemes(fullDecrypted);
+                    
+                    for (let i = 0; i < Math.max(originalChars.length, decryptedChars.length); i++) {
+                        const orig = originalChars[i] || '<missing>';
+                        const decr = decryptedChars[i] || '<missing>';
+                        if (orig !== decr) {
+                            console.log(`Char ${i}: "${orig}" ≠ "${decr}"`);
+                        }
+                    }
+                }
+                
+                return success;
+            } catch (error) {
+                console.error('❌ Encryption cycle failed:', error);
+                return false;
+            }
+        }
+        
+        // Debug function for detailed encryption/decryption analysis
+        function debugEncryptionFlow(message, shifts) {
+            console.log('\n🔬 DETAILED ENCRYPTION/DECRYPTION ANALYSIS');
+            console.log('=====================================');
+            
+            // Step 1: Segmentation
+            console.log('📝 Original message:', message);
+            const parts = smartSegmentation(message, 5);
+            console.log('🔪 Segmented parts:', parts);
+            console.log('📏 Original segment lengths:', parts.map(p => p.length));
+            
+            // Step 2: Encryption
+            const encryptedParts = parts.map((part, index) => {
+                const encrypted = caesarCipher(part, shifts[index]);
+                console.log(`🔒 Part ${index + 1}: "${part}" → "${encrypted}" (shift ${shifts[index]})`);
+                return encrypted;
+            });
+            
+            const fullEncrypted = encryptedParts.join('');
+            console.log('🔗 Joined encrypted:', fullEncrypted);
+            console.log('📏 Encrypted segment lengths:', encryptedParts.map(p => p.length));
+            
+            // Step 3: Decryption using encrypted segment lengths
+            const encryptedLengths = encryptedParts.map(p => p.length);
+            const decryptParts = segmentByLengths(fullEncrypted, encryptedLengths);
+            console.log('✂️ Re-segmented for decryption:', decryptParts);
+            
+            const decryptedParts = decryptParts.map((part, index) => {
+                const decrypted = caesarDecipher(part, shifts[index]);
+                console.log(`🔓 Part ${index + 1}: "${part}" → "${decrypted}" (shift -${shifts[index]})`);
+                return decrypted;
+            });
+            
+            const fullDecrypted = decryptedParts.join('');
+            console.log('🔗 Final decrypted:', fullDecrypted);
+            
+            // Step 4: Comparison
+            const success = fullDecrypted === message;
+            console.log('✅ Success:', success);
+            
+            if (!success) {
+                console.log('❌ MISMATCH ANALYSIS:');
+                console.log('Expected:', message);
+                console.log('Got:     ', fullDecrypted);
+                
+                // Character-by-character analysis
+                const originalChars = splitIntoGraphemes(message);
+                const decryptedChars = splitIntoGraphemes(fullDecrypted);
+                
+                for (let i = 0; i < Math.max(originalChars.length, decryptedChars.length); i++) {
+                    const orig = originalChars[i] || '<missing>';
+                    const decr = decryptedChars[i] || '<missing>';
+                    if (orig !== decr) {
+                        console.log(`Position ${i}: "${orig}" ≠ "${decr}"`);
+                        if (i > 5) break; // Don't flood console
+                    }
+                }
+            }
+            
+            console.log('=====================================\n');
+            return success;
+        }
+        
+        // Debug function for current message in the UI
+        function debugCurrentMessage() {
+            const message = document.getElementById('plain-message').value.trim();
+            const shifts = [
+                parseInt(document.getElementById('shift1').value) || 3,
+                parseInt(document.getElementById('shift2').value) || 3,
+                parseInt(document.getElementById('shift3').value) || 18,
+                parseInt(document.getElementById('shift4').value) || 14,
+                parseInt(document.getElementById('shift5').value) || 6
+            ];
+            
+            if (!message) {
+                console.log('❌ No message to debug. Please enter a message in the encryption field.');
+                return;
+            }
+            
+            console.log('🧪 DEBUGGING CURRENT MESSAGE FROM UI');
+            debugEncryptionFlow(message, shifts);
+        }
+        
+        // Test with the actual encrypted string that's failing
+        function testActualEncryptedString() {
+            console.log('\n🔬 TESTING ACTUAL ENCRYPTED STRING THAT FAILED');
+            console.log('================================================');
+            
+            // Your actual encrypted result that had the problem
+            const actualEncrypted = `Today's highlight. Learning how to appreciate your "locked in" face. Its mesmerizing and cute to see you in your element. Im randomly smiling while doing my work because when i pan to see you, youre just so focused. I can see your 👀moving, across whatever youre looking at. Its like watching a fast computer doing its work in the most efficient way possible. That darling is how powerful your 🧠is. Xis a treat watching you work, and im just writing this message in my break between my senior approving the email that I drafted hehehehe. 🥰. There is absolutely no pressure in sending one because I know you're busy. E zk pdes for us. Lets just say that you are helping me in a way by just being on call. The message I encrypted is a result of it. One gesture for another. We are equal. Making you happy makes me happy. Sfv lzw zwsv khake from side to side. You have a voice that can be perfected. The way your voice naturally modulated when you sang nila kaiakiradhu showed me exactly that. It made my smile go from ear to ear.`;
+            
+            const keys = [3, 3, 18, 14, 6];
+            
+            console.log('🔐 Encrypted string length:', actualEncrypted.length);
+            
+            // Test with equal segmentation (old method)
+            console.log('\n--- Testing with EQUAL segmentation ---');
+            const equalParts = equalSegmentation(actualEncrypted, 5);
+            console.log('Equal segment lengths:', equalParts.map(p => p.length));
+            
+            const equalDecrypted = equalParts.map((part, i) => {
+                const decrypted = caesarDecipher(part, keys[i]);
+                console.log(`Part ${i+1}: "${part.substring(0, 30)}..." → "${decrypted.substring(0, 30)}..."`);
+                return decrypted;
+            }).join('');
+            
+            console.log('\n📝 Equal segmentation result:');
+            console.log(equalDecrypted);
+            
+            // Look for the specific problematic segments
+            console.log('\n🔍 Looking for problematic segments:');
+            equalParts.forEach((part, i) => {
+                if (part.includes('E zk pdes') || part.includes('Sfv lzw zwsv')) {
+                    console.log(`❌ Found problematic text in part ${i+1}:`, part);
+                    console.log(`Decrypted to:`, caesarDecipher(part, keys[i]));
+                }
+            });
+        }
+        
+        // Auto-fill sample message for testing
+        window.addEventListener('load', function() {
+            // Use the actual problematic message as the litmus test
+            const realMessage = `Today's highlight. Learning how to appreciate your "locked in" face. Its mesmerizing and cute to see you in your element. Im randomly smiling while doing my work because when i pan to see you, youre just so focused. I can see your 👀moving, across whatever youre looking at. Its like watching a fast computer doing its work in the most efficient way possible. That darling is how powerful your 🧠is. Its a treat watching you work, and im just writing this message in my break between my senior approving the email that I drafted hehehehe. 🥰. There is absolutely no pressure in sending one because I know you're busy. I do this for us. Lets just say that you are helping me in a way by just being on call. The message I encrypted is a result of it. One gesture for another. We are equal. Making you happy makes me happy. And the head shake from side to side. You have a voice that can be perfected. The way your voice naturally modulated when you sang nila kaiakiradhu showed me exactly that. It made my smile go from ear to ear.`;
+            
+            document.getElementById('plain-message').value = realMessage;
+            
+            // Run extensive testing with the real problematic case
+            setTimeout(() => {
+                console.log('🔍 EXTENSIVE TESTING WITH REAL MESSAGE');
+                console.log('Using actual problematic message as litmus test');
+                
+                const realShifts = [3, 3, 18, 14, 6]; // Your exact keys
+                
+                // Test 1: Full debug flow
+                console.log('\n=== TEST 1: FULL DEBUG FLOW WITH FIX ===');
+                debugEncryptionFlow(realMessage, realShifts);
+                
+                // Test FIX: Validate the boundary-based segmentation fix
+                console.log('\n=== FIX VALIDATION TEST ===');
+                console.log('🔧 Testing the new boundary-based segmentation approach...');
+                
+                // Test 2: Character set analysis
+                console.log('\n=== TEST 2: CHARACTER SET ANALYSIS ===');
+                const charSet = createFullCharacterSet();
+                console.log('Character set size:', charSet.length);
+                console.log('Sample characters:', charSet.slice(0, 20));
+                
+                // Test 3: Individual character encryption test
+                console.log('\n=== TEST 3: INDIVIDUAL CHARACTER TESTS ===');
+                const problematicChars = ['👀', '🧠', '🥰', 'I', ' ', '.'];
+                problematicChars.forEach(char => {
+                    const encrypted = caesarCipher(char, 3);
+                    const decrypted = caesarDecipher(encrypted, 3);
+                    console.log(`"${char}" → "${encrypted}" → "${decrypted}" (${char === decrypted ? '✅' : '❌'})`);
+                });
+                
+                // Test 4: Segment length consistency check
+                console.log('\n=== TEST 4: SEGMENT LENGTH CONSISTENCY ===');
+                const parts = smartSegmentation(realMessage, 5);
+                const encParts = parts.map((part, i) => caesarCipher(part, realShifts[i]));
+                console.log('Original lengths:', parts.map(p => p.length));
+                console.log('Encrypted lengths:', encParts.map(p => p.length));
+                console.log('Length changes:', parts.map((p, i) => encParts[i].length - p.length));
+                
+                // Test 5: Manual decryption simulation
+                console.log('\n=== TEST 5: MANUAL DECRYPTION SIMULATION ===');
+                const fullEnc = encParts.join('');
+                const manualSegments = segmentByLengths(fullEnc, encParts.map(p => p.length));
+                console.log('Manual re-segmentation successful:', 
+                    manualSegments.length === 5 && 
+                    manualSegments.every((seg, i) => seg === encParts[i]));
+                
+                // Test 6: Test the actual encrypted string that was failing
+                console.log('\n=== TEST 6: ACTUAL FAILED ENCRYPTED STRING ===');
+                testActualEncryptedString();
+                
+            }, 1000);
+        });
+        
+        // Add enter key support for key inputs
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    decryptMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

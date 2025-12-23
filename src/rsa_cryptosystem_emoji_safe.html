@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Cryptographic Decoder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            z-index: -1;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 0, 0.05) 2px,
+                rgba(0, 255, 0, 0.05) 4px
+            );
+            animation: matrix-scroll 20s linear infinite;
+        }
+
+        @keyframes matrix-scroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(20px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #00ff41, #0099ff, #ff0099);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease-in-out infinite;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 20px;
+        }
+
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(0, 255, 65, 0.3);
+        }
+
+        .panel h2 {
+            color: #00ff41;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h2::before {
+            content: "🔐";
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b0b0;
+            font-weight: 500;
+        }
+
+        textarea, input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        textarea {
+            min-height: 120px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00ff41, #0099ff);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.3);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(45deg, #666, #999);
+        }
+
+        .btn.warning {
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+        }
+
+        .decoder-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+        }
+
+        .decoder-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 255, 65, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .decoder-panel::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff41, #0099ff, #ff0099, #00ff41);
+            background-size: 400% 400%;
+            border-radius: 20px;
+            z-index: -1;
+            animation: border-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes border-glow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .decoder-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .decoder-header h2 {
+            font-size: 2rem;
+            color: #00ff41;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #0099ff);
+            width: 0%;
+            transition: width 0.8s ease;
+            border-radius: 4px;
+        }
+
+        .sentence-container {
+            margin: 20px 0;
+        }
+
+        .sentence-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sentence-item.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            border-color: rgba(0, 255, 65, 0.3);
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .sentence-item.revealing {
+            animation: decode-animation 2s ease-in-out;
+        }
+
+        @keyframes decode-animation {
+            0% {
+                background: rgba(255, 255, 255, 0.03);
+                transform: scale(0.95);
+            }
+            50% {
+                background: rgba(0, 255, 65, 0.2);
+                transform: scale(1.02);
+                box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            }
+            100% {
+                background: rgba(0, 255, 65, 0.05);
+                transform: scale(1);
+            }
+        }
+
+        .sentence-number {
+            color: #00ff41;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+
+        .decrypted-text {
+            color: #ffffff;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .key-display {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .key-display h4 {
+            color: #00ff41;
+            margin-bottom: 8px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+            background: #666;
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.active {
+            background: #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+        }
+
+        .emoji-info {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .emoji-info h4 {
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .emoji-test-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            font-size: 2rem;
+            text-align: center;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .decode-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ff4444;
+        }
+
+        /* Tablet and below */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+
+            .panel h2 {
+                font-size: 1.2rem;
+            }
+
+            textarea, input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                padding: 12px;
+            }
+
+            .btn {
+                padding: 14px 20px;
+                font-size: 14px;
+                min-height: 48px; /* Touch-friendly target size */
+            }
+
+            .panel {
+                padding: 15px;
+                border-radius: 15px;
+            }
+
+            .key-display {
+                padding: 10px;
+                font-size: 12px;
+                word-break: break-all;
+            }
+
+            .sentence-card {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+
+        /* Ensure touch-friendly interactions */
+        @media (hover: none) and (pointer: coarse) {
+            .panel:hover {
+                transform: none; /* Disable hover effects on touch devices */
+            }
+
+            .btn:active {
+                transform: scale(0.98);
+                opacity: 0.9;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔐 RSA Cryptographic Decoder</h1>
+            <p>Advanced message encryption with sentence-by-sentence revelation</p>
+            <div class="status-indicator" id="system-status"></div>
+        </div>
+
+
+        <div class="main-content">
+            <!-- Encryption Panel -->
+            <div class="panel">
+                <h2>Message Encryption</h2>
+                
+                <div class="input-group">
+                    <label for="plain-message">📝 Your Message:</label>
+                    <textarea id="plain-message" placeholder="Enter your secret message here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <input type="checkbox" id="semantic-mode" checked> 
+                        🧠 Use Semantic Analysis (spaCy)
+                    </label>
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <input type="checkbox" id="emoji-safe-mode" checked style="display: none;"> 
+                    </label>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn" onclick="generateKeys()">🔑 Generate RSA Keys</button>
+                    <button class="btn" onclick="encryptMessage()">🔒 Encrypt Message</button>
+                    <button class="btn secondary" onclick="clearEncryption()">🧹 Clear</button>
+                </div>
+
+                <div id="key-display-section" style="display: none;">
+                    <div class="key-display">
+                        <h4>🔑 RSA Public Key (e, n):</h4>
+                        <div id="public-key"></div>
+                    </div>
+                    <div class="key-display">
+                        <h4>🔐 RSA Private Key (d, n):</h4>
+                        <div id="private-key"></div>
+                    </div>
+                </div>
+
+                <div id="emoji-info-section" style="display: none;">
+                    <div class="emoji-info">
+                        <h4>😊 Emoji Analysis</h4>
+                        <div id="emoji-details"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decryption Panel -->
+            <div class="panel">
+                <h2>Message Decryption</h2>
+                
+                <div class="input-group">
+                    <label for="encrypted-input">🔒 Encrypted Message:</label>
+                    <textarea id="encrypted-input" placeholder="Paste encrypted message here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="private-key-input">🔐 Private Key (d,n):</label>
+                    <input type="text" id="private-key-input" placeholder="Enter private key...">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn" onclick="startDecoding()">🚀 Start Decoding</button>
+                    <button class="btn secondary" onclick="stopDecoding()">⏹️ Stop</button>
+                    <button class="btn secondary" onclick="clearDecoding()">🧹 Clear</button>
+                </div>
+
+                <div class="emoji-info" id="semantic-info" style="display: none;">
+                    <h4>🧠 Analysis Results:</h4>
+                    <div id="semantic-details"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progressive Decoder Section -->
+        <div class="decoder-section">
+            <div class="decoder-panel">
+                <div class="decoder-header">
+                    <h2>🎭 Progressive Message Decoder</h2>
+                    <p>Watch as each sentence is cryptographically revealed...</p>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="decode-progress"></div>
+                    </div>
+                    
+                    <div class="decode-controls">
+                        <button class="btn" onclick="revealNext()">⏭️ Reveal Next</button>
+                        <button class="btn" onclick="revealAll()">🎯 Reveal All</button>
+                        <button class="btn secondary" onclick="resetDecoder()">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div class="sentence-container" id="sentence-container">
+                    <!-- Sentences will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced RSA Cryptographic System
+        class EnhancedRSACrypto {
+            constructor() {
+                this.publicKey = null;
+                this.privateKey = null;
+                this.sentences = [];
+                this.encryptedSentences = [];
+                this.currentRevealIndex = 0;
+                this.emojiSafeMode = true;
+            }
+
+            // Simple prime generation with larger primes for emoji support
+            isPrime(n) {
+                if (n < 2) return false;
+                for (let i = 2; i <= Math.sqrt(n); i++) {
+                    if (n % i === 0) return false;
+                }
+                return true;
+            }
+
+            generatePrime(min = 2000, max = 8000) {  // Much larger primes for better emoji support
+                let num = Math.floor(Math.random() * (max - min) + min);
+                while (!this.isPrime(num)) {
+                    num = Math.floor(Math.random() * (max - min) + min);
+                }
+                return num;
+            }
+
+            gcd(a, b) {
+                while (b !== 0) {
+                    [a, b] = [b, a % b];
+                }
+                return a;
+            }
+
+            modInverse(a, m) {
+                for (let x = 1; x < m; x++) {
+                    if ((a * x) % m === 1) return x;
+                }
+                return 1;
+            }
+
+            generateKeyPair() {
+                // Generate much larger primes for Unicode/emoji support
+                const p = this.generatePrime(2000, 5000);
+                const q = this.generatePrime(2000, 5000);
+                
+                const n = p * q;
+                const phi = (p - 1) * (q - 1);
+                
+                // Use small public exponent
+                let e = 3;
+                while (this.gcd(e, phi) !== 1) {
+                    e += 2;
+                }
+                
+                const d = this.modInverse(e, phi);
+                
+                this.publicKey = { e, n };
+                this.privateKey = { d, n };
+                
+                return { publicKey: this.publicKey, privateKey: this.privateKey };
+            }
+
+            modPow(base, exp, mod) {
+                let result = 1;
+                base = base % mod;
+                while (exp > 0) {
+                    if (exp % 2 === 1) {
+                        result = (result * base) % mod;
+                    }
+                    exp = Math.floor(exp / 2);
+                    base = (base * base) % mod;
+                }
+                return result;
+            }
+
+            encryptNumber(num, publicKey = this.publicKey) {
+                if (num >= publicKey.n) {
+                    throw new Error(`Number ${num} exceeds modulus ${publicKey.n}`);
+                }
+                return this.modPow(num, publicKey.e, publicKey.n);
+            }
+
+            decryptNumber(encryptedNum, privateKey = this.privateKey) {
+                return this.modPow(encryptedNum, privateKey.d, privateKey.n);
+            }
+
+            // EMOJI-SAFE: Convert string to Base64 first to prevent corruption
+            stringToSafeNumbers(str) {
+                if (this.emojiSafeMode) {
+                    // Method 1: Base64 encoding for ultimate safety
+                    const base64 = btoa(unescape(encodeURIComponent(str)));
+                    const numbers = [];
+                    
+                    for (let i = 0; i < base64.length; i++) {
+                        const charCode = base64.charCodeAt(i);
+                        numbers.push(charCode);
+                    }
+                    
+                    // Add magic numbers to identify Base64 encoded content
+                    return [12345, ...numbers, 54321]; // Magic start and end markers
+                } else {
+                    // Fallback method (may still have issues)
+                    return this.stringToNumbers(str);
+                }
+            }
+
+            // EMOJI-SAFE: Convert numbers back to string via Base64
+            safeNumbersToString(nums) {
+                if (this.emojiSafeMode) {
+                    // Check for magic numbers
+                    if (nums.length >= 2 && nums[0] === 12345 && nums[nums.length - 1] === 54321) {
+                        // Remove magic numbers and decode Base64
+                        const base64Numbers = nums.slice(1, -1);
+                        const base64 = base64Numbers.map(num => String.fromCharCode(num)).join('');
+                        
+                        try {
+                            return decodeURIComponent(escape(atob(base64)));
+                        } catch (error) {
+                            console.error('Base64 decode error:', error);
+                            return '❌ Emoji decode error';
+                        }
+                    } else {
+                        console.warn('Missing magic numbers - potential corruption');
+                        return this.numbersToString(nums);
+                    }
+                } else {
+                    return this.numbersToString(nums);
+                }
+            }
+
+            // Traditional Unicode method (for comparison)
+            stringToNumbers(str) {
+                const numbers = [];
+                
+                for (const char of str) {
+                    const codePoint = char.codePointAt(0);
+                    
+                    if (this.publicKey && codePoint >= this.publicKey.n) {
+                        // Split large Unicode values
+                        const chunks = this.splitLargeNumber(codePoint);
+                        numbers.push(...chunks);
+                    } else {
+                        numbers.push(codePoint);
+                    }
+                }
+                
+                return numbers;
+            }
+
+            splitLargeNumber(num) {
+                const maxValue = this.publicKey ? Math.floor(this.publicKey.n / 2) : 65536;
+                const chunks = [];
+                
+                while (num > 0) {
+                    chunks.push(num % maxValue);
+                    num = Math.floor(num / maxValue);
+                }
+                
+                chunks.push(999999); // Split marker
+                return chunks;
+            }
+
+            numbersToString(nums) {
+                const characters = [];
+                let i = 0;
+                
+                while (i < nums.length) {
+                    if (i < nums.length - 1 && nums[i + 1] === 999999) {
+                        const reconstructed = this.reconstructLargeNumber(nums.slice(0, i + 1));
+                        try {
+                            characters.push(String.fromCodePoint(reconstructed));
+                        } catch (error) {
+                            characters.push('�');
+                        }
+                        i += 2;
+                    } else {
+                        try {
+                            characters.push(String.fromCodePoint(nums[i]));
+                        } catch (error) {
+                            characters.push('�');
+                        }
+                        i++;
+                    }
+                }
+                
+                return characters.join('');
+            }
+
+            reconstructLargeNumber(chunks) {
+                const maxValue = this.publicKey ? Math.floor(this.publicKey.n / 2) : 65536;
+                let result = 0;
+                
+                for (let i = 0; i < chunks.length; i++) {
+                    result += chunks[i] * Math.pow(maxValue, i);
+                }
+                
+                return result;
+            }
+
+            // Enhanced encrypt string with emoji protection
+            encryptString(str, publicKey = this.publicKey) {
+                try {
+                    const numbers = this.stringToSafeNumbers(str);
+                    const encrypted = [];
+                    
+                    for (let i = 0; i < numbers.length; i++) {
+                        try {
+                            encrypted.push(this.encryptNumber(numbers[i], publicKey));
+                        } catch (error) {
+                            console.warn(`Encryption warning for number ${numbers[i]}:`, error.message);
+                            // Use modulo to force fit within range
+                            encrypted.push(this.encryptNumber(numbers[i] % publicKey.n, publicKey));
+                        }
+                    }
+                    
+                    return encrypted;
+                } catch (error) {
+                    throw new Error(`Encryption failed: ${error.message}`);
+                }
+            }
+
+            // Enhanced decrypt string with emoji protection
+            decryptString(encryptedNums, privateKey = this.privateKey) {
+                try {
+                    const decryptedNums = encryptedNums.map(num => this.decryptNumber(num, privateKey));
+                    return this.safeNumbersToString(decryptedNums);
+                } catch (error) {
+                    throw new Error(`Decryption failed: ${error.message}`);
+                }
+            }
+
+            // Comprehensive emoji analysis
+            analyzeEmojis(str) {
+                const analysis = {
+                    totalCharacters: [...str].length,  // Proper Unicode length
+                    emojis: [],
+                    emojiCount: 0,
+                    hasEmojis: false,
+                    base64Length: 0,
+                    base64Sample: '',
+                    safetyRating: 'Unknown'
+                };
+                
+                // Extract emojis
+                const emojiRegex = /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu;
+                const emojiMatches = str.match(emojiRegex) || [];
+                
+                analysis.emojis = [...new Set(emojiMatches)]; // Unique emojis
+                analysis.emojiCount = emojiMatches.length;
+                analysis.hasEmojis = analysis.emojiCount > 0;
+                
+                // Test Base64 encoding
+                if (this.emojiSafeMode) {
+                    try {
+                        const base64 = btoa(unescape(encodeURIComponent(str)));
+                        analysis.base64Length = base64.length;
+                        analysis.base64Sample = base64.substring(0, 50) + (base64.length > 50 ? '...' : '');
+                        analysis.safetyRating = 'High (Base64 Protected)';
+                    } catch (error) {
+                        analysis.safetyRating = 'Medium (Base64 Failed)';
+                    }
+                } else {
+                    analysis.safetyRating = 'Low (No Protection)';
+                }
+                
+                return analysis;
+            }
+
+            // Test emoji preservation specifically
+            testEmojiPreservation(testEmojis) {
+                const results = [];
+                
+                testEmojis.forEach(emoji => {
+                    try {
+                        const encrypted = this.encryptString(emoji);
+                        const decrypted = this.decryptString(encrypted);
+                        const preserved = emoji === decrypted;
+                        
+                        results.push({
+                            original: emoji,
+                            decrypted: decrypted,
+                            preserved: preserved,
+                            originalCode: emoji.codePointAt(0),
+                            decryptedCode: decrypted.codePointAt ? decrypted.codePointAt(0) : null
+                        });
+                    } catch (error) {
+                        results.push({
+                            original: emoji,
+                            decrypted: null,
+                            preserved: false,
+                            error: error.message
+                        });
+                    }
+                });
+                
+                return results;
+            }
+        }
+
+        // Semantic Analysis Integration (same as before)
+        class SemanticSegmenter {
+            constructor() {
+                this.sentences = [];
+            }
+
+            async segmentBySentences(text) {
+                try {
+                    const response = await fetch('http://localhost:8081/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: text })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('🧠 Using spaCy semantic analysis');
+                        return this.adaptSpacySegments(data.segments);
+                    }
+                } catch (error) {
+                    console.warn('⚠️ spaCy server not available, using fallback');
+                }
+
+                return this.fallbackSegmentation(text);
+            }
+
+            adaptSpacySegments(spacySegments) {
+                return spacySegments
+                    .filter(seg => seg.text.trim().length > 0)
+                    .map(seg => ({
+                        text: seg.text.trim(),
+                        type: seg.semantic_type || 'statement',
+                        importance: seg.importance || 0.5,
+                        isSpacy: true
+                    }));
+            }
+
+            fallbackSegmentation(text) {
+                const matches = text.match(/[^\.!?]+[\.!?]+/g) || [];
+
+                // Capture any trailing text without punctuation (fixes truncation bug)
+                if (matches.length > 0) {
+                    const lastMatch = matches[matches.length - 1];
+                    const lastIndex = text.lastIndexOf(lastMatch) + lastMatch.length;
+                    const remainder = text.slice(lastIndex).trim();
+                    if (remainder) {
+                        matches.push(remainder);
+                    }
+                } else {
+                    // No punctuation at all - use entire text
+                    matches.push(text);
+                }
+
+                return matches.map((sentence, index) => ({
+                    text: sentence.trim(),
+                    type: 'statement',
+                    importance: 0.5,
+                    isSpacy: false
+                }));
+            }
+        }
+
+        // Global instances
+        const rsa = new EnhancedRSACrypto();
+        const segmenter = new SemanticSegmenter();
+        let decodingInterval = null;
+
+        // UI Functions
+        function generateKeys() {
+            try {
+                const keys = rsa.generateKeyPair();
+                
+                document.getElementById('public-key').textContent = `${keys.publicKey.e}, ${keys.publicKey.n}`;
+                document.getElementById('private-key').textContent = `${keys.privateKey.d}, ${keys.privateKey.n}`;
+                document.getElementById('private-key-input').value = `${keys.privateKey.d},${keys.privateKey.n}`;
+                
+                document.getElementById('key-display-section').style.display = 'block';
+                document.getElementById('system-status').classList.add('active');
+                
+                showNotification('🔑 RSA key pair generated successfully!', 'success');
+                
+                // Update emoji safe mode
+                rsa.emojiSafeMode = document.getElementById('emoji-safe-mode').checked;
+                
+            } catch (error) {
+                showNotification(`❌ Key generation failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function encryptMessage() {
+            const message = document.getElementById('plain-message').value.trim();
+            const useSemanticMode = document.getElementById('semantic-mode').checked;
+            const emojiSafeMode = document.getElementById('emoji-safe-mode').checked;
+            
+            if (!message) {
+                showNotification('❌ Please enter a message to encrypt', 'error');
+                return;
+            }
+            
+            if (!rsa.publicKey) {
+                showNotification('❌ Please generate RSA keys first', 'error');
+                return;
+            }
+
+            rsa.emojiSafeMode = emojiSafeMode;
+
+            try {
+                // Analyze emoji content first
+                const emojiAnalysis = rsa.analyzeEmojis(message);
+                updateEmojiInfo(emojiAnalysis);
+                
+                
+                // Segment the message by sentences
+                let sentences;
+                if (useSemanticMode) {
+                    sentences = await segmenter.segmentBySentences(message);
+                } else {
+                    sentences = segmenter.fallbackSegmentation(message);
+                }
+
+                // Encrypt each sentence
+                const encryptedSentences = sentences.map(sentence => ({
+                    original: sentence.text,
+                    encrypted: rsa.encryptString(sentence.text),
+                    type: sentence.type,
+                    importance: sentence.importance,
+                    isSpacy: sentence.isSpacy
+                }));
+
+                rsa.sentences = sentences;
+                rsa.encryptedSentences = encryptedSentences;
+
+                // Display encrypted message
+                const fullEncrypted = encryptedSentences.map(s => s.encrypted.join(',')).join(';');
+                document.getElementById('encrypted-input').value = fullEncrypted;
+
+                // Update semantic info
+                updateSemanticInfo(sentences, emojiAnalysis);
+
+                showNotification('🔒 Message encrypted successfully!', 'success');
+                
+            } catch (error) {
+                showNotification(`❌ Encryption failed: ${error.message}`, 'error');
+                console.error('Encryption error:', error);
+            }
+        }
+
+        function updateEmojiInfo(analysis) {
+            const info = document.getElementById('emoji-info-section');
+            const details = document.getElementById('emoji-details');
+            
+            let html = `
+                <p>📊 Total characters: ${analysis.totalCharacters}</p>
+                <p>😊 Emojis found: ${analysis.emojiCount}</p>
+                <p>🛡️ Safety rating: ${analysis.safetyRating}</p>
+            `;
+            
+            if (analysis.hasEmojis) {
+                html += `<p>🎭 Unique emojis: ${analysis.emojis.join(' ')}</p>`;
+                if (analysis.base64Length > 0) {
+                    html += `<p>📦 Base64 length: ${analysis.base64Length} chars</p>`;
+                    html += `<p>🔍 Base64 sample: ${analysis.base64Sample}</p>`;
+                }
+            } else {
+                html += `<p style="color: #00ff41;">✅ No emojis detected - standard encryption</p>`;
+            }
+            
+            details.innerHTML = html;
+            info.style.display = 'block';
+        }
+
+        function updateSemanticInfo(sentences, emojiAnalysis) {
+            const info = document.getElementById('semantic-info');
+            const details = document.getElementById('semantic-details');
+            
+            const spacyCount = sentences.filter(s => s.isSpacy).length;
+            const avgImportance = sentences.reduce((sum, s) => sum + s.importance, 0) / sentences.length;
+            
+            details.innerHTML = `
+                <p>📊 Sentences detected: ${sentences.length}</p>
+                <p>🧠 spaCy analysis: ${spacyCount > 0 ? 'Active' : 'Fallback mode'}</p>
+                <p>⭐ Average importance: ${avgImportance.toFixed(2)}</p>
+                <p>🎭 Sentence types: ${[...new Set(sentences.map(s => s.type))].join(', ')}</p>
+                <p>😊 Emoji protection: ${emojiAnalysis.safetyRating}</p>
+                <p>🔒 Emojis encrypted: ${emojiAnalysis.emojiCount}</p>
+            `;
+            
+            info.style.display = 'block';
+        }
+
+        function testEmojiPreservation() {
+            const testEmojis = [
+                '😀', '😊', '🔐', '✨', '🎉', '👍', '💯', '🚀', 
+                '🌟', '💻', '👀', '🖥️', '🧠', '💪', '😃', '😄',
+                '🤣', '❤️', '🏆', '🎯', '🔥', '⚡', '🌈', '🦄'
+            ];
+            
+            if (!rsa.publicKey) {
+                showNotification('❌ Please generate RSA keys first', 'error');
+                return;
+            }
+            
+            rsa.emojiSafeMode = document.getElementById('emoji-safe-mode').checked;
+            
+            showNotification('🧪 Testing emoji preservation...', 'info');
+            
+            try {
+                const results = rsa.testEmojiPreservation(testEmojis);
+                
+                const passedCount = results.filter(r => r.preserved).length;
+                const totalCount = results.length;
+                
+                // Display results
+                const resultDiv = document.createElement('div');
+                resultDiv.className = passedCount === totalCount ? 'emoji-info' : 'error-message';
+                
+                let html = `<h4>🧪 Emoji Preservation Test Results</h4>`;
+                html += `<p><strong>Success Rate: ${passedCount}/${totalCount} (${Math.round(passedCount/totalCount*100)}%)</strong></p>`;
+                
+                if (passedCount === totalCount) {
+                    html += `<p style="color: #00ff41;">🎉 ALL EMOJIS PRESERVED PERFECTLY!</p>`;
+                } else {
+                    html += `<p style="color: #ff4444;">⚠️ Some emojis were corrupted</p>`;
+                }
+                
+                html += `<div class="emoji-test-display">`;
+                results.forEach(result => {
+                    if (result.preserved) {
+                        html += `<span style="color: #00ff41;" title="✅ Preserved">${result.original}</span> `;
+                    } else {
+                        html += `<span style="color: #ff4444;" title="❌ ${result.original} → ${result.decrypted || 'ERROR'}">${result.original}</span> `;
+                    }
+                });
+                html += `</div>`;
+                
+                // Show detailed results
+                html += `<details style="margin-top: 10px;"><summary>Detailed Results</summary>`;
+                results.forEach(result => {
+                    const status = result.preserved ? '✅' : '❌';
+                    html += `<p>${status} ${result.original} → ${result.decrypted || 'ERROR'}`;
+                    if (result.error) html += ` (${result.error})`;
+                    html += `</p>`;
+                });
+                html += `</details>`;
+                
+                resultDiv.innerHTML = html;
+                
+                // Remove previous test results
+                const existing = document.querySelector('.test-results');
+                if (existing) existing.remove();
+                
+                resultDiv.classList.add('test-results');
+                document.querySelector('.panel').appendChild(resultDiv);
+                
+                showNotification(
+                    passedCount === totalCount ? 
+                    '🎉 Emoji preservation test: ALL PASSED!' : 
+                    `⚠️ Emoji test: ${passedCount}/${totalCount} passed`,
+                    passedCount === totalCount ? 'success' : 'warning'
+                );
+                
+            } catch (error) {
+                showNotification(`❌ Emoji test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function validateEmojiIntegrity() {
+            const encryptedInput = document.getElementById('encrypted-input').value.trim();
+            
+            if (!encryptedInput) {
+                showNotification('❌ No encrypted message to validate', 'error');
+                return;
+            }
+            
+            try {
+                // Parse encrypted data
+                const encryptedSentences = encryptedInput.split(';').map(sentence => 
+                    sentence.split(',').map(num => parseInt(num.trim()))
+                );
+                
+                let validationResults = "🔍 Emoji Integrity Validation:\n\n";
+                let allValid = true;
+                
+                encryptedSentences.forEach((encrypted, index) => {
+                    try {
+                        // Check for magic numbers (Base64 markers)
+                        const hasStartMarker = encrypted[0] === 12345;
+                        const hasEndMarker = encrypted[encrypted.length - 1] === 54321;
+                        
+                        if (hasStartMarker && hasEndMarker) {
+                            validationResults += `✅ Sentence ${index + 1}: Base64 protection detected\n`;
+                        } else {
+                            validationResults += `⚠️ Sentence ${index + 1}: No Base64 protection\n`;
+                        }
+                        
+                        // Check for valid numbers
+                        const hasInvalidNumbers = encrypted.some(num => isNaN(num) || num < 0);
+                        if (hasInvalidNumbers) {
+                            validationResults += `❌ Sentence ${index + 1}: Contains invalid numbers\n`;
+                            allValid = false;
+                        }
+                        
+                    } catch (error) {
+                        validationResults += `💥 Sentence ${index + 1}: Validation error - ${error.message}\n`;
+                        allValid = false;
+                    }
+                });
+                
+                validationResults += `\n${allValid ? '🎉 Emoji integrity looks good!' : '⚠️ Potential emoji corruption detected'}`;
+                
+                showNotification(
+                    allValid ? '✅ Emoji integrity validated' : '⚠️ Emoji integrity issues found',
+                    allValid ? 'success' : 'warning'
+                );
+                
+                console.log(validationResults);
+                
+            } catch (error) {
+                showNotification(`❌ Validation failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function startDecoding() {
+            const encryptedInput = document.getElementById('encrypted-input').value.trim();
+            const privateKeyInput = document.getElementById('private-key-input').value.trim();
+            
+            if (!encryptedInput || !privateKeyInput) {
+                showNotification('❌ Please provide encrypted message and private key', 'error');
+                return;
+            }
+
+            try {
+                // Parse private key
+                const [d, n] = privateKeyInput.split(',').map(x => parseInt(x.trim()));
+                const privateKey = { d, n };
+
+                // Parse encrypted sentences
+                const encryptedSentences = encryptedInput.split(';').map(sentence => 
+                    sentence.split(',').map(num => parseInt(num.trim()))
+                );
+
+                // Set emoji safe mode
+                rsa.emojiSafeMode = document.getElementById('emoji-safe-mode').checked;
+
+                // Prepare sentences for display
+                prepareSentenceDisplay(encryptedSentences, privateKey);
+                
+                showNotification('🚀 Decoding started!', 'success');
+                
+            } catch (error) {
+                showNotification(`❌ Decoding setup failed: ${error.message}`, 'error');
+            }
+        }
+
+        function prepareSentenceDisplay(encryptedSentences, privateKey) {
+            const container = document.getElementById('sentence-container');
+            container.innerHTML = '';
+            rsa.currentRevealIndex = 0;
+
+            encryptedSentences.forEach((encryptedSentence, index) => {
+                const sentenceDiv = document.createElement('div');
+                sentenceDiv.className = 'sentence-item';
+                sentenceDiv.id = `sentence-${index}`;
+                
+                sentenceDiv.innerHTML = `
+                    <div class="sentence-number">Sentence ${index + 1} / ${encryptedSentences.length}</div>
+                    <div class="decrypted-text" id="decrypted-${index}" style="display: none;"></div>
+                `;
+                
+                container.appendChild(sentenceDiv);
+            });
+
+            // Store for later use
+            rsa.currentEncryptedSentences = encryptedSentences;
+            rsa.currentPrivateKey = privateKey;
+            
+            updateProgress();
+        }
+
+        function revealNext() {
+            if (rsa.currentRevealIndex >= rsa.currentEncryptedSentences.length) {
+                showNotification('🎉 All sentences revealed!', 'success');
+                return;
+            }
+
+            const index = rsa.currentRevealIndex;
+            const sentenceElement = document.getElementById(`sentence-${index}`);
+            const decryptedElement = document.getElementById(`decrypted-${index}`);
+            
+            // Add revealing animation
+            sentenceElement.classList.add('revealing');
+            
+            // Auto-scroll to keep the current sentence in view
+            sentenceElement.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center',
+                inline: 'nearest' 
+            });
+            
+            // Decrypt with emoji preservation
+            setTimeout(() => {
+                try {
+                    const encryptedSentence = rsa.currentEncryptedSentences[index];
+                    const decrypted = rsa.decryptString(encryptedSentence, rsa.currentPrivateKey);
+                    
+                    // Remove trailing periods for cleaner display
+                    const cleanDecrypted = decrypted.replace(/\.+$/, '');
+                    
+                    decryptedElement.innerHTML = `🔓 ${cleanDecrypted}`;
+                    decryptedElement.style.display = 'block';
+                    
+                    sentenceElement.classList.remove('revealing');
+                    sentenceElement.classList.add('revealed');
+                    
+                    rsa.currentRevealIndex++;
+                    updateProgress();
+                    
+                    // Validate emoji preservation for this sentence
+                    const emojiRegex = /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu;
+                    const emojis = decrypted.match(emojiRegex);
+                    if (emojis) {
+                        console.log(`✅ Sentence ${index + 1} emojis preserved:`, emojis);
+                    }
+                    
+                } catch (error) {
+                    showNotification(`❌ Decryption failed for sentence ${index + 1}: ${error.message}`, 'error');
+                    decryptedElement.innerHTML = `❌ Decryption error: ${error.message}`;
+                    decryptedElement.style.display = 'block';
+                    sentenceElement.classList.add('revealed');
+                }
+            }, 1500);
+        }
+
+        function revealAll() {
+            if (!rsa.currentEncryptedSentences) {
+                showNotification('❌ No encrypted message loaded', 'error');
+                return;
+            }
+
+            const revealWithDelay = (index) => {
+                if (index >= rsa.currentEncryptedSentences.length) return;
+                
+                rsa.currentRevealIndex = index;
+                revealNext();
+                
+                setTimeout(() => revealWithDelay(index + 1), 5000);
+            };
+            
+            revealWithDelay(rsa.currentRevealIndex);
+        }
+
+        function updateProgress() {
+            if (!rsa.currentEncryptedSentences) return;
+            
+            const progress = (rsa.currentRevealIndex / rsa.currentEncryptedSentences.length) * 100;
+            document.getElementById('decode-progress').style.width = `${progress}%`;
+        }
+
+        function resetDecoder() {
+            rsa.currentRevealIndex = 0;
+            document.getElementById('sentence-container').innerHTML = '';
+            document.getElementById('decode-progress').style.width = '0%';
+            showNotification('🔄 Decoder reset', 'info');
+        }
+
+        function stopDecoding() {
+            if (decodingInterval) {
+                clearInterval(decodingInterval);
+                decodingInterval = null;
+            }
+            showNotification('⏹️ Decoding stopped', 'info');
+        }
+
+        function clearEncryption() {
+            document.getElementById('plain-message').value = '';
+            document.getElementById('encrypted-input').value = '';
+            document.getElementById('key-display-section').style.display = 'none';
+            document.getElementById('semantic-info').style.display = 'none';
+            document.getElementById('emoji-info-section').style.display = 'none';
+            document.getElementById('system-status').classList.remove('active');
+            
+            // Remove any test results
+            const testResults = document.querySelector('.test-results');
+            if (testResults) testResults.remove();
+            
+            rsa.publicKey = null;
+            rsa.privateKey = null;
+            showNotification('🧹 Encryption panel cleared', 'info');
+        }
+
+        function clearDecoding() {
+            document.getElementById('private-key-input').value = '';
+            resetDecoder();
+            showNotification('🧹 Decoding panel cleared', 'info');
+        }
+
+        // Utility function for notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                color: white;
+                font-weight: bold;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                word-wrap: break-word;
+                line-height: 1.4;
+            `;
+            
+            const colors = {
+                success: 'linear-gradient(45deg, #00ff41, #0099ff)',
+                error: 'linear-gradient(45deg, #ff4444, #ff6b6b)',
+                warning: 'linear-gradient(45deg, #ff9800, #ff5722)',
+                info: 'linear-gradient(45deg, #0099ff, #00ff41)'
+            };
+            
+            notification.style.background = colors[type] || colors.info;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 5000);
+        }
+
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize system
+        window.addEventListener('load', () => {
+            console.log('🚀 Enhanced RSA Cryptographic System loaded');
+            showNotification('🔐 RSA Cryptographic System ready!', 'success');
+            
+            // Force emoji safe mode on by default
+            document.getElementById('emoji-safe-mode').checked = true;
+            rsa.emojiSafeMode = true;
+        });
+    </script>
+</body>
+</html>
